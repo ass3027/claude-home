@@ -1,0 +1,22 @@
+# Ignore everything by default, whitelist only shared config
+/*
+
+# Shared config to track
+!CLAUDE.md
+!settings.json
+!commands/
+!skills/
+!agents/
+!hooks/
+!.gitignore
+
+# Re-include files inside whitelisted directories
+!commands/**
+!skills/**
+!agents/**
+!hooks/**
+
+# Development byproducts inside skills/ (not shared config)
+skills/*-workspace/
+**/__pycache__/
+*.zip

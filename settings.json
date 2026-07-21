@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Bash",
+      "Bash(gradlew:*)",
+      "Bash(./gradlew:*)",
+      "Bash(.\\gradlew:*)",
+      "PowerShell(gradlew:*)",
+      "PowerShell(.\\gradlew:*)",
+      "PowerShell(Set-Location:*)"
+    ]
+  },
+  "model": "opus",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/english-teacher.sh",
+            "statusMessage": "Analyzing English..."
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
+  "alwaysThinkingEnabled": false,
+  "autoUpdatesChannel": "stable",
+  "feedbackSurveyState": {
+    "lastShownTime": 1754303932239
+  },
+  "tui": "fullscreen"
+}

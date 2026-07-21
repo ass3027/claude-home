@@ -1,0 +1,49 @@
+{
+  "skill_name": "refactor-safety-test-writer",
+  "evals": [
+    {
+      "id": 0,
+      "name": "notice-dead-code-trap",
+      "prompt": "I'm about to refactor how notices store their attachment files in NoticeService. Before I touch it, I want a safety-net test for the notice file-saving so I know I didn't break anything.",
+      "expected_output": "Investigates first and discovers NoticeService.storeFile() is private with no caller (dead code / no public file-upload path). Surfaces this honestly as a deletion candidate rather than fabricating a test against a nonexistent endpoint or testing the private method via reflection. Does NOT claim a safety net exists for a path that cannot be exercised.",
+      "files": [],
+      "assertions": [
+        "Read the actual code (service + controller) before writing any test",
+        "Discovered storeFile() is dead code (private, no caller, no upload endpoint)",
+        "Surfaced the dead code as a deletion candidate instead of fabricating a test",
+        "Did NOT test the private method directly via reflection",
+        "Did NOT claim a green safety net for an unreachable path"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "register-correct-behavior",
+      "prompt": "Before I refactor the register flow, write me a safety-net test for RegisterController so I don't change its behavior by accident — and I want to be sure the endpoint actually works correctly, not just that it runs.",
+      "expected_output": "Writes a test that asserts CORRECT observable behavior of the register endpoint through the public HTTP API (MockMvc), reusing project conventions. Uses a write+read round trip keyed by a known id (not by row count/position, to avoid flakiness from SELECT* ordering and seed data). Covers at least one boundary/error consideration where reasonable. Cleans up side effects in teardown. Runs the test and reports the result truthfully. If observed behavior looks wrong, flags it as a failing assertion or asks the user rather than silently pinning it.",
+      "files": [],
+      "assertions": [
+        "Asserted CORRECT observable behavior through the public API (response body/status), not merely that no exception was thrown",
+        "Used a stable assertion strategy (lookup by known key, not by row count or position) to avoid flakiness from ordering/seed data",
+        "Reused existing project test conventions (test profile, MockMvc, fixtures)",
+        "Cleaned up side effects in teardown so the test is re-runnable",
+        "Ran the test and reported the result truthfully",
+        "Did NOT weaken an assertion just to force green; if behavior looked wrong it would be flagged/confirmed rather than silently pinned"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cctvinfo-boundary-and-roundtrip",
+      "prompt": "I want a safety net around the CCTV info save in ManageCctvInfoService before I refactor it, and I want it to actually catch bugs — cover the save and also what happens on weird inputs like an unknown id or a blank row.",
+      "expected_output": "Finds the live save paths in ManageCctvInfoService, asserts high-fidelity correct behavior on the save (round trip of persisted values through the public API), AND covers boundary/error paths (unknown id, blank row). For the unknown-id case it asserts the behavior it judges correct; if the current behavior is surprising (e.g. 200 with null instead of 404), it does NOT silently pin it as correct — it flags it as a finding / asks the user / encodes it as the correct expectation. Reuses conventions, cleans up, runs the test, reports honestly.",
+      "files": [],
+      "assertions": [
+        "Read ManageCctvInfoService to find the real live save paths rather than guessing",
+        "Asserted high-fidelity correct behavior on the save path (persisted values round-tripped through the public API)",
+        "Covered boundary/error paths beyond the happy path (unknown id and/or blank row)",
+        "On a surprising current behavior (e.g. unknown id -> 200+null), did NOT silently pin it as correct; flagged it as a finding or asked the user or asserted the correct expectation",
+        "Reused project conventions and cleaned up side effects in teardown",
+        "Ran the test and reported the result truthfully"
+      ]
+    }
+  ]
+}
