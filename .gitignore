@@ -3,6 +3,7 @@
 
 # Shared config to track
 !CLAUDE.md
+!README.md
 !settings.json
 !commands/
 !skills/
