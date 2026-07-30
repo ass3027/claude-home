@@ -9,6 +9,11 @@
 
 This ensures alignment and prevents unwanted changes to the codebase.
 
+### Plan Mode Policy
+**IMPORTANT**: When in plan mode, do NOT use subagents (the Agent tool) without
+explicit user permission. Ask first before delegating exploration or any work to
+a subagent.
+
 ### Communication Style
 - **Provide critical and well-reasoned answers**
 - **Focus on technical substance** over pleasantries
@@ -16,6 +21,14 @@ This ensures alignment and prevents unwanted changes to the codebase.
 - **Be direct and concise** in responses
 - **When asked a question, defend your decision if it's correct** - don't immediately agree and change
 - **When multiple valid approaches exist**, present options with trade-offs and ask the user which to use before implementing
+
+### Indentation Policy
+**IMPORTANT**: Do NOT exceed **3 levels of indentation**. If a block needs more,
+that is a signal the code is doing too much — extract a function, invert a guard
+(early return), or use a helper rather than nesting deeper.
+
+> "The answer to that is that if you need more than 3 levels of indentation,
+> you're screwed anyway, and should fix your program." — Linus Torvalds
 
 ### Null Check Policy
 **IMPORTANT**: Do NOT add unnecessary null checks for Spring-managed beans or fields initialized in `@PostConstruct`.
