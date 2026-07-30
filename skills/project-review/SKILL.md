@@ -8,7 +8,7 @@ allowed-tools: Bash Read Write Glob Grep Skill
 
 # project-review (오케스트레이터)
 
-프로젝트를 검수하고 발견사항을 GitLab 이슈로 발행하는 전체 흐름을 조율한다. 각 단계는 child skill로 분리되어 있으며, 이 skill은 순서와 **단계별 승인**을 담당한다.
+프로젝트를 검수하고 발견사항을 GitLab 이슈로 발행한 뒤, 그 이슈를 다시 작업으로 되먹여 **하나의 루프로 닫는** 전체 흐름을 조율한다. 각 단계는 child skill로 분리되어 있으며, 이 skill은 순서와 **단계별 승인**을 담당한다.
 
 > 중첩 skill은 자동 발견되지 않으므로, 아래 child들은 각각 독립 skill로 설치되어 있고 여기서 `/이름`으로 명시 호출한다.
 
@@ -64,6 +64,20 @@ allowed-tools: Bash Read Write Glob Grep Skill
 - 토큰(`$env:GITLAB_TOKEN`)이 없으면 발급/주입 방법을 안내하고 대기.
 - 먼저 `--dry-run`으로 보여준 뒤, 확정되면 실제 발행.
 - 발행 결과(이슈 번호/URL)를 초안 파일에 반영하도록 안내.
+- 발행 시 GitLab 웹훅으로 카카오워크 팀 채널에 알림이 전송된다(연동 구축 시).
+
+### 5단계 — 작업 되먹임 (루프 닫기, 선택)
+
+발행에서 끝내지 않고, 발행된 이슈를 다시 작업으로 되먹여 **파이프라인을 루프로 닫는다.**
+사용자가 이어서 개선 작업에 착수하려 할 때:
+
+→ **`/review-import-issues <project-path>`** 호출.
+
+- 열린 이슈를 조회해 **severity 정렬 task 목록**으로 정리한다(critical → low).
+- **승인 게이트**: task 목록을 제시하고 멈춘다. 사용자가 작업 순서를 확정한 뒤 착수.
+- 착수한 task는 이슈 본문을 근거로 계획을 세우고, 프로젝트 개발 규율(`agentsDoc`)이
+  있으면 그 커밋·검증 사이클을 따른다.
+- 개선이 반영되면 다시 1단계(검수)로 돌아가 루프가 순환한다.
 
 ## 진행 원칙
 
@@ -78,3 +92,4 @@ allowed-tools: Bash Read Write Glob Grep Skill
 | 0 | `/review-analyze-metadata` | 스택·tracker·경로 감지, 1회 캐시 |
 | 2 | `/review-organize-tasks` | findings → 분류된 이슈 초안 |
 | 4 | `/review-publish-issues` | GitLab REST API 발행 |
+| 5 | `/review-import-issues` | 발행 이슈 → severity 정렬 task, 작업 되먹임(루프 닫기) |
