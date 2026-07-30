@@ -27,13 +27,13 @@
 발행된 이슈가 다시 개발 작업으로 되먹여지며 순환한다.
 
 ```mermaid
-graph LR
+graph TB
     A[프로젝트 코드] --> B[① 문제점 분석<br/>project-review]
     B -.승인 게이트.-> C[② 이슈 발행<br/>publish-issues]
     C --> D[③ 카카오워크<br/>팀 알림]
     D --> E[④ 이슈→task 정리<br/>import-issues]
     E -.승인 게이트.-> F[⑤ 작업 착수<br/>개선]
-    F --> A
+    F -.다시 분석.-> A
 
     style B fill:#2563eb,color:#fff
     style C fill:#2563eb,color:#fff
@@ -162,25 +162,39 @@ graph LR
 
 task list가 생기면, 아래 루프를 task마다 반복한다. 각 task는 **다음 task 확인 →
 작업 계획 → 승인 → 코드+테스트 작성 → 테스트 검토·실행 → 커밋**을 거쳐 완료되고,
-곧바로 다음 task로 순환한다.
+곧바로 다음 task로 순환한다. Phase(P0~P6) 안의 task가 다 끝나면 **Phase 결과 md로
+거시 검토 후 체크리스트를 마감**한다.
+
+이 루프는 **2층 구조**다. 안쪽은 task 하나를 처리하는 반복 루프, 바깥쪽은 그 루프를
+여러 번 돌아 **Phase(P0~P6) 하나를 마감**하는 층이다.
 
 ```mermaid
-graph LR
-    TL[(Task_Checklist<br/>SoT)] --> N[① 다음 task 확인]
-    N --> P[② 작업 계획]
-    P --> A{③ 승인}
-    A -->|승인 없이 구현 금지| P
-    A -->|승인| CT[④ 코드 + 테스트 작성]
-    CT --> RT[⑤ 테스트 검토·실행]
-    RT -->|red = 회귀/버그| CT
-    RT -->|green| CM[⑥ 커밋]
-    CM -->|상태 [x] 갱신| TL
-    CM --> N
+graph TB
+    TL[(Task_Checklist<br/>SoT)] --> N
+
+    subgraph loop["task 루프 (task마다 반복)"]
+        direction TB
+        N[① 다음 task 확인] --> P[② 작업 계획]
+        P --> A{③ 승인}
+        A -->|승인 없이 구현 금지| P
+        A -->|승인| CT[④ 코드 + 테스트 작성]
+        CT --> RT[⑤ 테스트 검토·실행]
+        RT -->|red = 회귀/버그| CT
+        RT -->|green| CM[⑥ 커밋]
+        CM -.다음 task.-> N
+    end
+
+    CM -->|Phase 내 task 모두 완료?| PR[⑦ Phase 결과 md<br/>작성·검토]
+    PR --> DONE[⑧ 체크리스트<br/>완료 처리]
+    DONE -->|상태 [x] 갱신| TL
 
     style A fill:#dc2626,color:#fff
     style RT fill:#7c3aed,color:#fff
+    style PR fill:#7c3aed,color:#fff
     style TL fill:#2563eb,color:#fff
 ```
+
+**task 루프 (안쪽)**
 
 - **① 다음 task 확인** — task list(+`git log`)에서 다음 할 일을 정한다. 긴급
   task(H-/U-)가 있으면 우선.
@@ -189,11 +203,16 @@ graph LR
 - **④ 코드 + 테스트 작성** — 구현과 그 task의 핵심 로직을 검증하는 테스트를 함께.
 - **⑤ 테스트 검토·실행** — 테스트가 실제로 의미 있는지 검토(→ `validate-test` 스킬
   연계)하고 실행한다. red면 회귀/버그이므로 ④로 돌아간다.
-- **⑥ 커밋** — 메시지 초안 승인 후, 관심사별 소단위로 커밋. task 상태를 `[x]`로
-  갱신하고 다음 task로.
+- **⑥ 커밋** — 메시지 초안 승인 후, 관심사별 소단위로 커밋. 다음 task로 순환.
 
-task를 뽑아 실행하고 완료를 다시 task list에 반영하므로, **정본과 실행이 순환하며
-동기화**된다.
+**Phase 마감 (바깥쪽)**
+
+- **⑦ Phase 결과 md 작성·검토** — Phase(P0~P6) 안의 task가 모두 끝나면, 그 Phase의
+  결과를 `docs/results/*.md`로 정리하고 **커밋된 내용을 문서로 되짚어 대략 검토**한다.
+  개별 task의 미시 검증(⑤)과 달리, Phase 단위로 "무엇을 했고 목표를 만족했는가"를
+  거시적으로 점검하는 단계.
+- **⑧ 체크리스트 완료 처리** — 검토가 끝나면 task list의 해당 항목을 `[x]`로 갱신하고
+  진행 현황 요약을 맞춘다. 정본과 실행이 다시 동기화된다.
 
 ### 규율을 지탱하는 4개 축
 

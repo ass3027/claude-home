@@ -11,13 +11,13 @@ AI 에이전트를 **명확한 경계·승인 게이트·검증 규칙을 가진
 어려운 지점엔 사람 승인을 강제했다. 일회성 점검이 아니라 지속 개선 사이클이 된다.
 
 ```mermaid
-graph LR
+graph TB
     A[프로젝트] --> B[① 문제점 분석]
     B -.승인.-> C[② 이슈 발행]
     C --> D[③ 카카오워크 알림]
     D --> E[④ 이슈→task 정리]
     E -.승인.-> F[⑤ 작업 착수]
-    F --> A
+    F -.다시 분석.-> A
     style B fill:#2563eb,color:#fff
     style C fill:#2563eb,color:#fff
     style D fill:#16a34a,color:#fff
@@ -47,13 +47,20 @@ graph LR
 뽑아 실행 사이클을 돌린다.
 
 ```mermaid
-graph LR
+graph TB
     DP[설계·계획 문서] -->|task 추출| TL[(Task_Checklist<br/>SoT)]
-    TL --> N[다음 task] --> P[계획] --> A{승인} --> CT[코드+테스트] --> RT[테스트 검토·실행] --> CM[커밋]
-    CM -->|완료 [x] 갱신| TL
-    CM --> N
+    TL --> N[다음 task]
+    N --> P[계획]
+    P --> A{승인}
+    A --> CT[코드+테스트]
+    CT --> RT[테스트 검토·실행]
+    RT --> CM[커밋]
+    CM -.다음 task.-> N
+    CM -->|Phase 완료 시| PR[Phase 결과 md<br/>검토·마감]
+    PR -->|[x] 갱신| TL
     style A fill:#dc2626,color:#fff
     style RT fill:#7c3aed,color:#fff
+    style PR fill:#7c3aed,color:#fff
     style TL fill:#2563eb,color:#fff
 ```
 
@@ -64,6 +71,7 @@ graph LR
 | **진행 상태 정본화** | 휘발성 TaskList가 아닌 `git log`+task list를 SoT로 명문화 |
 | **테스트 유효성** | 언어·프레임워크 동작은 테스트 대상 제외, 핵심 로직만 검증 |
 | **소단위 커밋** | 관심사(엔티티/설정/테스트/문서)별로 분리 커밋 |
+| **Phase 단위 거시 검토** | Phase 완료 시 결과 md로 되짚어 목표 충족 확인 후 체크리스트 마감 |
 
 > **핵심 역량**: AI 거버넌스 설계 · 세션 간 상태 관리 · 테스트 철학
 
