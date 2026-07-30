@@ -9,6 +9,7 @@
 !skills/
 !agents/
 !hooks/
+!docs/
 !.gitignore
 
 # Re-include files inside whitelisted directories
@@ -16,6 +17,7 @@
 !skills/**
 !agents/**
 !hooks/**
+!docs/**
 
 # Development byproducts inside skills/ (not shared config)
 skills/*-workspace/
