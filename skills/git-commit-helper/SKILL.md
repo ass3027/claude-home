@@ -1,16 +1,17 @@
 ---
-name: commit-helper
-description: Creates conventional commit messages following project format from current changes
+name: git-commit-helper
+description: Create focused conventional Git commits from current changes. Use whenever the user asks to commit or prepare a commit; keep push execution and push reporting in git-push-helper.
 ---
 
-# Commit Helper
+# Git Commit Helper
 
 ## Instructions
 
 ### Step 1: Analyze Changes
 1. Run `git status` to see all changed files
 2. Run `git diff --staged` and `git diff` to understand the changes
-3. **Categorize each file** by its logical purpose (feature, fix, refactor, test, config, etc.)
+3. Run `git diff --check` before staging to catch whitespace errors.
+4. **Categorize each file** by its logical purpose (feature, fix, refactor, test, config, etc.)
 
 ### Step 2: Plan Commits
 **CRITICAL: Never create a single commit with mixed concerns.**
@@ -46,6 +47,10 @@ For each logical group:
 
 ### Step 5: Verify
 Run `git log --oneline -5` to confirm commits are properly separated.
+
+After every successful commit, report the SHA, subject, changed-file summary, verification result, and working-tree
+state. State whether tests or linters ran; do not imply that they did. For any requested push, hand off remote
+selection, push verification, and the user-facing push report to `git-push-helper`.
 
 ---
 
