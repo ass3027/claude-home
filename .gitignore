@@ -21,5 +21,6 @@
 
 # Development byproducts inside skills/ (not shared config)
 skills/*-workspace/
+skills/*/workspace/
 **/__pycache__/
 *.zip

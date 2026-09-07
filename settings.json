@@ -26,12 +26,21 @@
     ]
   },
   "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "interfaces@interfaces": true
+  },
+  "extraKnownMarketplaces": {
+    "interfaces": {
+      "source": {
+        "source": "github",
+        "repo": "jakubkrehel/skills"
+      }
+    }
   },
   "alwaysThinkingEnabled": false,
   "autoUpdatesChannel": "stable",
+  "tui": "fullscreen",
   "feedbackSurveyState": {
     "lastShownTime": 1754303932239
-  },
-  "tui": "fullscreen"
+  }
 }
