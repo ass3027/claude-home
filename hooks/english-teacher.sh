@@ -46,6 +46,12 @@ fi
 #   debug_log "  English Prompt: $ENGLISH_PROMPT"
 #   PROMPT="$ENGLISH_PROMPT"
 
+# Skip prompts containing Korean (Hangul) — nothing to grade
+if echo "$INPUT" | jq -e '.prompt | test("[가-힣ㄱ-ㅎㅏ-ㅣ]")' > /dev/null 2>&1; then
+  debug_log "SKIP: Prompt contains Hangul"
+  exit 0
+fi
+
 # Skip other commands that start with / (no English prompt to analyze)
 if [[ "$PROMPT" == /* ]]; then
   debug_log "SKIP: Command without English prompt (only command + feature, or other /command)"
