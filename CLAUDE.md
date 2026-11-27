@@ -134,3 +134,7 @@ different concern (a new feature, a refactor, an unrelated fix).
 
 **Rationale**: The cost of splitting is paid at the wrong time — after both
 changes exist, when the context that made them separable is gone.
+
+### Herdr
+- 환경변수 `HC_TERMINAL_ID`가 있으면 Herdr 안에서 실행 중이다. 터미널/에이전트 실행이나
+  Herdr 변경 요청 전에 `~/.config/herdr-app/AGENTS.md`(필요하면 `hc --skill`)를 먼저 읽는다.
