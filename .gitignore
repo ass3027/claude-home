@@ -24,3 +24,6 @@ skills/*-workspace/
 skills/*/workspace/
 **/__pycache__/
 *.zip
+
+# Claude Code 가 계정 연동 스킬을 자동으로 받아 두는 캐시 (직접 관리하는 설정 아님)
+skills/synced/
