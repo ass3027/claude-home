@@ -135,6 +135,29 @@ different concern (a new feature, a refactor, an unrelated fix).
 **Rationale**: The cost of splitting is paid at the wrong time — after both
 changes exist, when the context that made them separable is gone.
 
+### Memory Scope Policy
+**IMPORTANT**: 메모리에 저장하기 전에 범위를 판단한다.
+- 휘발성(이번 작업·세션에만 의미 있음)이면 저장하지 않는다.
+- 모든 프로젝트에 적용되는 규칙·선호면 프로젝트 메모리가 아니라 전역 CLAUDE.md 또는 해당 스킬에
+  둔다(수정 전 사용자 승인).
+- 이 프로젝트에만 해당하는 사실·결정만 프로젝트 메모리에 저장한다.
+
+**Rationale**: 프로젝트 메모리는 그 프로젝트·그 PC 에서만 읽힌다. 전역 규칙을 거기 두면 다른
+작업환경에서 같은 실수가 반복된다.
+
+### Verification Report Format
+구현 후 검증 보고(커밋 승인 요청 전 diff 리뷰용)는 파일명 순서가 아니라 중요도 순서로 쓴다.
+커밋이 여러 개면 커밋마다 반복한다.
+1. **외부 계약 변화**: 삭제·동작이 바뀐 엔드포인트와 응답
+2. **로직 변경**: 단순 삭제가 아니라 의미가 바뀐 코드, `file:line` 링크
+3. **지시문에 없던 결정**: 서브에이전트나 구현 중 내린 설계·구현 결정. 표로 올려 승인받는다
+4. **테스트 변화**: 옮김 / 삭제 / 기대값 변경을 구분. 대체 없이 사라진 커버리지는 따로 표시
+5. **기계적 변경**: import 정리, 경로 문자열 교체, 문서 절 삭제 — 파일 목록으로만
+
+계획 단계의 "예상 변경"은 예측이므로 짧게 두고, 판단이 필요한 지점만 적는다.
+
+**Rationale**: 리뷰어가 1~4 만 꼼꼼히 보고 5 는 건너뛸 수 있게 한다.
+
 ### Herdr
 - 환경변수 `HC_TERMINAL_ID`가 있으면 Herdr 안에서 실행 중이다. 터미널/에이전트 실행이나
   Herdr 변경 요청 전에 `~/.config/herdr-app/AGENTS.md`(필요하면 `hc --skill`)를 먼저 읽는다.
